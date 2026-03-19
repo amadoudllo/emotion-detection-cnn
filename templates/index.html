@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Détection d'Émotions</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#fff; font-family:'Segoe UI',sans-serif;
+               display:flex; flex-direction:column; align-items:center; padding:20px; }
+        h1   { font-size:2rem; margin-bottom:5px;
+               background:linear-gradient(135deg,#667eea,#764ba2);
+               -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .subtitle { color:#888; margin-bottom:25px; font-size:.9rem; }
+        .main  { display:flex; gap:25px; align-items:flex-start;
+                 flex-wrap:wrap; justify-content:center; }
+        .video-box { border-radius:16px; overflow:hidden; border:2px solid #2a2a3e;
+                     box-shadow:0 0 30px rgba(102,126,234,.2); }
+        #stream     { display:block; width:640px; height:480px; object-fit:cover; }
+        .panel      { display:flex; flex-direction:column; gap:20px; min-width:280px; }
+        .card       { background:#1a1a2e; border:1px solid #2a2a3e;
+                      border-radius:16px; padding:20px; }
+        .card h3    { font-size:.85rem; text-transform:uppercase; letter-spacing:1px;
+                      color:#888; margin-bottom:15px; }
+        #main-emotion { font-size:2.5rem; font-weight:700; text-align:center; transition:all .3s; }
+        #main-conf    { text-align:center; font-size:1.1rem; color:#aaa; margin-top:5px; }
+        #emoji        { text-align:center; font-size:3.5rem; margin-bottom:10px; }
+        .score-item   { margin-bottom:10px; }
+        .score-header { display:flex; justify-content:space-between;
+                        margin-bottom:4px; font-size:.85rem; }
+        .bar-bg   { background:#2a2a3e; border-radius:10px; height:8px; overflow:hidden; }
+        .bar-fill { height:100%; border-radius:10px; transition:width .4s;
+                    background:linear-gradient(90deg,#667eea,#764ba2); }
+        .bar-fill.active { background:linear-gradient(90deg,#f093fb,#f5576c); }
+        .status { display:flex; align-items:center; gap:8px; font-size:.85rem; color:#888; }
+        .dot    { width:8px; height:8px; border-radius:50%; background:#2ecc71;
+                  animation:pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+    </style>
+</head>
+<body>
+    <h1>🎭 Détection d'Émotions</h1>
+    <p class="subtitle">CNN from Scratch · Temps réel · 6 émotions</p>
+    <div class="main">
+        <div class="video-box">
+            <img id="stream" src="/video_feed" alt="Webcam">
+        </div>
+        <div class="panel">
+            <div class="card">
+                <h3>Émotion Détectée</h3>
+                <div id="emoji">😐</div>
+                <div id="main-emotion">En attente...</div>
+                <div id="main-conf">Placez votre visage devant la caméra</div>
+            </div>
+            <div class="card">
+                <h3>Scores par émotion</h3>
+                <div id="scores"></div>
+            </div>
+            <div class="card">
+                <div class="status">
+                    <div class="dot"></div>
+                    <span>Modèle CNN actif — Temps réel</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const EMOJIS = {Angry:"😠",Fear:"😨",Happy:"😄",
+                        Neutral:"😐",Sad:"😢",Surprise:"😲"};
+        const COLORS = {Angry:"#e74c3c",Fear:"#9b59b6",Happy:"#f1c40f",
+                        Neutral:"#95a5a6",Sad:"#3498db",Surprise:"#e67e22"};
+        setInterval(async () => {
+            try {
+                const data = await (await fetch("/emotion_data")).json();
+                const { emotion, confidence, all_scores } = data;
+                document.getElementById("main-emotion").textContent = emotion;
+                document.getElementById("main-emotion").style.color = COLORS[emotion]||"#fff";
+                document.getElementById("emoji").textContent        = EMOJIS[emotion]||"🎭";
+                document.getElementById("main-conf").textContent    = `Confiance : ${confidence}%`;
+                const sorted = Object.entries(all_scores).sort((a,b) => b[1]-a[1]);
+                document.getElementById("scores").innerHTML = sorted.map(([e,s]) => `
+                    <div class="score-item">
+                        <div class="score-header">
+                            <span>${EMOJIS[e]||""} ${e}</span><span>${s}%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill ${e===emotion?"active":""}"
+                                 style="width:${s}%"></div>
+                        </div>
+                    </div>`).join("");
+            } catch(e) {}
+        }, 300);
+    </script>
+</body>
+</html>

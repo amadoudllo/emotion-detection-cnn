@@ -1,0 +1,20 @@
+# Modèles (stockés sur Hugging Face)
+*.keras
+*.h5
+*.pkl
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Docker
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db

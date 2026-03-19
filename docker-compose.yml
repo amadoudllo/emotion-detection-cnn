@@ -1,0 +1,18 @@
+# ============================================================
+# docker-compose.yml : Lancer l'app avec une seule commande
+# ============================================================
+
+version: '3.8'
+
+services:
+  emotion-detection:
+    build: .
+    image: emotion-detection-cnn
+    container_name: emotion-app
+    ports:
+      - "5000:5000"       # Port local:port container
+    devices:
+      - "/dev/video0:/dev/video0"  # Accès webcam
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped   # Redémarre automatiquement si crash
